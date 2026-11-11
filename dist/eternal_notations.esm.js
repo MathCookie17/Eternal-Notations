@@ -12024,7 +12024,7 @@ function physicalScale(value) {
     let negative = false;
     if (value.eq(0))
         return "With 0 litres of water, you'll be left thirsty because you have no water.";
-    if (value.eq(Decimal.dInf) || value.eq(Decimal.dNegInf))
+    if (value.eq(Decimal.dInf) || value.eq(Decimal.dNegInf) || value.abs().gt("(e^1.797693134862210227e+308)1"))
         return "There is no scale that can accomodate the infinite.";
     if (value.eq(Decimal.dNaN))
         return "That is not a number, and so it cannot be measured.";
