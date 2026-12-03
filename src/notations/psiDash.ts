@@ -93,11 +93,12 @@ export class PsiDashNotation extends Notation {
             result += innerNotation.format(currentValue);
             return result;
         }
+        let dashDivisorArray = [];
         while ((E > 0 || F > 0 || G > 0 || H > 0) && dashArray.length < maxEntries - 1 && currentValue.lte(1e16) && currentValue.lte(Number.MAX_VALUE)) {
             let sciPair = scientifify(currentValue, baseNum);
-            dashArray.push(sciPair[0].mul(baseNumD.pow(sciPair[1]).round()).floor().div(baseNumD.pow(sciPair[1]).round()));
+            dashArray.push(sciPair[0].mul(baseNumD.pow(sciPair[1])).floor().div(baseNumD.pow(sciPair[1])));
+            dashDivisorArray.push(sciPair[1]);
             currentValue = Decimal.mul(sciPair[0], Decimal.pow(baseNum, sciPair[1]));
-            console.log(E, F, G, H, currentValue, sciPair.concat([]), dashArray.concat([]));
             if (E > 0) {
                 E--;
                 currentValue = Decimal.pow(baseNum, currentValue);
@@ -119,13 +120,29 @@ export class PsiDashNotation extends Notation {
             }
         }
         let sciPair = scientifify(currentValue, baseNum);
-        dashArray.push(sciPair[0].mul(baseNumD.pow(sciPair[1]).round()).floor().div(baseNumD.pow(sciPair[1])));
-        console.log(dashArray.concat([]));
+        dashArray.push(sciPair[0]);
+        dashDivisorArray.push(sciPair[1]);
         let removingEndOnes = true;
         while (removingEndOnes && dashArray.length > 1) {
             let currentSci = scientifify(dashArray[dashArray.length - 1], baseNum, baseNum**(-this._maxPrecision + 1));
-            if (currentSci[0].eq(1) && dashArray[dashArray.length - 1].gte(currentSci[0].mul(Decimal.pow(baseNum, currentSci[1])))) dashArray.pop();
+            if (currentSci[0].eq(1) && currentSci[1].lte(0)) {
+                dashArray.pop();
+                dashDivisorArray.pop();
+            }
+            else if (currentSci[1].gt(0)) { // Imprecision has caused a wrong value on the previous dash
+                while (currentSci[1].gt(0)) {
+                    dashArray.pop();
+                    dashDivisorArray.pop();
+                    if (dashArray.length == 0) break;
+                    dashArray[dashArray.length - 1] = dashArray[dashArray.length - 1].plus(baseNumD.pow(dashDivisorArray[dashDivisorArray.length - 1].neg()));
+                    currentSci = scientifify(dashArray[dashArray.length - 1], baseNum, baseNum**(-this._maxPrecision + 1));
+                }
+            }
             else removingEndOnes = false;
+        }
+        if (dashArray.length == 0) { // Imprecision hit the letter boundary
+            result = this.letters[startLetter + 1];
+            dashArray = [new Decimal(nextLetter)];
         }
         let innerNotation = new AlternateBaseNotation(this._base, 0, this._maxPrecision - 1, this._maxPrecision - 1, -1, Decimal.dInf, undefined, undefined, undefined, undefined, -Infinity, undefined, undefined, undefined, "", undefined, undefined, undefined, undefined, this._maxPrecision);
         for (let d = 0; d < dashArray.length; d++) {
