@@ -1,9 +1,9 @@
 import terser from "@rollup/plugin-terser";
-import ts from "rollup-plugin-ts";
+import typescript from "@rollup/plugin-typescript";
 export default {
   external: ["break_eternity.js"],
-  plugins: [ts()],
   input: "src/index.ts",
+  plugins: [typescript()],
   output: [
     {
       file: "dist/eternal_notations.js",
