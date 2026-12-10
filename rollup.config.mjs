@@ -1,9 +1,10 @@
 import terser from "@rollup/plugin-terser";
-import ts from "rollup-plugin-ts";
+import typescript from "@rollup/plugin-typescript";
+import {dts} from "rollup-plugin-dts";
 export default {
   external: ["break_eternity.js"],
-  plugins: [ts()],
   input: "src/index.ts",
+  plugins: [typescript()],
   output: [
     {
       file: "dist/eternal_notations.js",
@@ -26,5 +27,9 @@ export default {
       globals: { "break_eternity.js": "Decimal" },
       plugins: [terser()],
     },
+    {
+      file: "dist/eternal_notations.d.ts",
+      plugins: [dts()]
+    }
   ],
 };
